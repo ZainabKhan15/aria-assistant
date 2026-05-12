@@ -17,13 +17,13 @@ ARIA handles four distinct output modes — natural language responses, structur
 
 ## Architecture
 
-ARIA is a single Next.js application with a server-side Nvidia API proxy. Conversation history and task state are persisted in localStorage. The reasoning animation is driven client-side with timed state transitions synchronized to the inference request lifecycle.
+ARIA is a single Next.js application with a server-side Azure OpenAI API proxy. Conversation history and task state are persisted in localStorage. The reasoning animation is driven client-side with timed state transitions synchronized to the inference request lifecycle.
 
 ```
 app/
 ├── api/
 │   └── aria/
-│       └── route.ts            # Server-side Nvidia API proxy
+│       └── route.ts            # Server-side Azure OpenAI API proxy
 ├── page.tsx                    # Root orchestration, intent detection, state
 ├── layout.tsx
 └── globals.css                 # Dark glassmorphism design system
@@ -107,7 +107,7 @@ Four preset quick-action buttons trigger the most common use cases instantly: Pl
 | ----------------- | ------------------------------------------ |
 | Framework         | Next.js 15 (App Router)                    |
 | Language          | TypeScript                                 |
-| AI Inference      | Nvidia API — meta/llama-3.1-70b-instruct  |
+| AI Inference      | Azure OpenAI — gpt-4o (or similar)         |
 | State Persistence | localStorage via custom hook               |
 | Styling           | CSS Variables, glassmorphism design system |
 | Typography        | Syne + JetBrains Mono + Inter              |
@@ -119,7 +119,7 @@ Four preset quick-action buttons trigger the most common use cases instantly: Pl
 **Prerequisites**
 
 * Node.js 18 or higher
-* Nvidia API key with access to llama-3.1-70b-instruct
+* Azure OpenAI endpoint and API key with access to a chat model (e.g., gpt-4o)
 
 **Installation**
 
@@ -134,7 +134,10 @@ npm install
 Create a `.env.local` file in the project root:
 
 ```env
-NVIDIA_API_KEY=your_nvidia_api_key_here
+AZURE_OPENAI_API_KEY=your_azure_api_key_here
+AZURE_OPENAI_ENDPOINT=https://your-resource-name.openai.azure.com
+AZURE_OPENAI_DEPLOYMENT_NAME=your_deployment_name
+AZURE_OPENAI_API_VERSION=2024-02-01
 ```
 
 **Run Development Server**
@@ -182,7 +185,7 @@ The prompt includes the current date and instructs ARIA to be direct, action-ori
 
 **POST /api/aria**
 
-Proxies requests to the Nvidia inference API. Accepts a full messages array including system prompt and conversation history.
+Proxies requests to the Azure OpenAI inference API. Accepts a full messages array including system prompt and conversation history.
 
 ```typescript
 // Request
